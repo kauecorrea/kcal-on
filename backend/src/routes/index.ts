@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import * as account from '../controllers/account.controller.js';
 import * as auth from '../controllers/auth.controller.js';
 import * as dashboard from '../controllers/dashboard.controller.js';
 import * as meals from '../controllers/meals.controller.js';
@@ -6,6 +7,7 @@ import * as measurements from '../controllers/measurements.controller.js';
 import * as progress from '../controllers/progress.controller.js';
 import * as schedule from '../controllers/schedule.controller.js';
 import * as sessions from '../controllers/sessions.controller.js';
+import * as supplements from '../controllers/supplements.controller.js';
 import * as workouts from '../controllers/workouts.controller.js';
 import { requireAuth } from '../middlewares/auth.js';
 import { asyncHandler as h } from '../utils/http.js';
@@ -63,6 +65,17 @@ router.get('/food-logs/history', h(meals.getFoodHistory));
 router.post('/food-logs', h(meals.upsertFoodLog));
 router.put('/food-logs/:id', h(meals.updateFoodLog));
 router.delete('/food-logs/:id', h(meals.deleteFoodLog));
+
+// Suplementação
+router.get('/supplements/daily', h(supplements.getDailySupplements));
+router.post('/supplements/log', h(supplements.logSupplement));
+router.get('/supplements/history', h(supplements.getSupplementHistory));
+router.delete('/supplements/:id', h(supplements.deleteSupplementLog));
+
+// Exportação, backup e exclusão de dados
+router.get('/account/export', h(account.exportData));
+router.post('/account/import', h(account.importData));
+router.delete('/account', h(account.deleteAccount));
 
 // Dashboard & Evolução
 router.get('/dashboard/today', h(dashboard.today));

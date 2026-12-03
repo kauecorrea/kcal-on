@@ -261,6 +261,17 @@ export interface ProgressOverview {
   };
 }
 
+export interface SupplementLog {
+  _id: string;
+  date: string;
+  supplement: string;
+  quantity: number;
+  unit: string;
+  time: string;
+  completed: boolean;
+  notes: string;
+}
+
 export interface ExerciseHistoryEntry {
   sessionId: string;
   workoutName: string;

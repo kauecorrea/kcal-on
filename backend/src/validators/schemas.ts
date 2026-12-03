@@ -181,3 +181,14 @@ export const foodLogUpdateSchema = z.object({
   foods: z.array(foodItemInput).max(40).optional(),
   notes: z.string().max(500).optional(),
 });
+
+// ---------- Suplementação ----------
+export const supplementLogSchema = z.object({
+  date: dateString,
+  supplement: z.string().trim().min(1).max(80),
+  quantity: z.number().min(0).max(1_000),
+  unit: z.string().max(20).optional(),
+  time: z.string().max(20).optional(),
+  completed: z.boolean().default(true),
+  notes: z.string().max(300).optional(),
+});

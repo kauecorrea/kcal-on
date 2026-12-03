@@ -6,6 +6,7 @@ import {
   ChevronRight,
   History,
   Pencil,
+  Pill,
   Plus,
   Save,
   Trash2,
@@ -14,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { EmptyState, ErrorState, Field, PageHeader, PageLoader, ProgressBar, Spinner, cn } from '@/components/ui';
+import { SupplementsTab } from '@/components/SupplementsTab';
 import { useAsync } from '@/hooks/useAsync';
 import { api, errorMessage } from '@/services/api';
 import type {
@@ -27,7 +29,7 @@ import type {
 } from '@/types';
 import { addDays, formatLongDate, formatNumber, formatShortDate, todayLocal } from '@/utils/format';
 
-type Tab = 'daily' | 'subs' | 'history';
+type Tab = 'daily' | 'subs' | 'supplements' | 'history';
 
 const STATUS_BADGE: Record<FoodLogStatus, { label: string; className: string }> = {
   completed: { label: 'Realizada', className: 'bg-success/15 text-success border-success/30' },
@@ -204,17 +206,18 @@ export function DietPage() {
       />
 
       {/* Abas internas */}
-      <div className="mb-4 grid grid-cols-3 gap-1.5 rounded-2xl border border-line bg-surface p-1">
+      <div className="mb-4 grid grid-cols-4 gap-1 rounded-2xl border border-line bg-surface p-1">
         {[
           { key: 'daily' as const, label: 'Diário', icon: Utensils },
-          { key: 'subs' as const, label: 'Substituições', icon: ArrowLeftRight },
+          { key: 'subs' as const, label: 'Trocas', icon: ArrowLeftRight },
+          { key: 'supplements' as const, label: 'Suplem.', icon: Pill },
           { key: 'history' as const, label: 'Histórico', icon: History },
         ].map(({ key, label, icon: Icon }) => (
           <button
             key={key}
             onClick={() => setTab(key)}
             className={cn(
-              'flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-semibold transition',
+              'flex items-center justify-center gap-1 rounded-xl py-2 text-[11px] font-semibold transition',
               tab === key ? 'bg-gold text-ink' : 'text-muted hover:text-white',
             )}
           >
@@ -500,6 +503,8 @@ export function DietPage() {
           )}
         </div>
       )}
+
+      {tab === 'supplements' && <SupplementsTab date={date} />}
 
       {tab === 'history' && (
         <div>

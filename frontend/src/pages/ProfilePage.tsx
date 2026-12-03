@@ -1,6 +1,7 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { LogOut, Plus, Save, Trash2 } from 'lucide-react';
+import { BookOpen, ChevronRight, Download, LogOut, Plus, Save, Trash2, Upload } from 'lucide-react';
 import { ErrorState, Field, PageHeader, PageLoader, Spinner } from '@/components/ui';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAsync } from '@/hooks/useAsync';
@@ -35,6 +36,10 @@ export function ProfilePage() {
   const [savingProfile, setSavingProfile] = useState(false);
   const [profileMsg, setProfileMsg] = useState<string | null>(null);
   const [profileErr, setProfileErr] = useState<string | null>(null);
+  const [backupMsg, setBackupMsg] = useState<string | null>(null);
+  const [backupErr, setBackupErr] = useState<string | null>(null);
+  const [backupBusy, setBackupBusy] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!user) return;
@@ -282,6 +287,109 @@ export function ProfilePage() {
             {savingProfile ? <Spinner className="h-5 w-5" /> : <Save className="h-5 w-5" />} Salvar alterações
           </button>
         </form>
+      </section>
+
+      {/* Guia científico */}
+      <Link to="/guia" className="card flex items-center justify-between gap-3 transition hover:border-gold/40">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gold/10 text-gold">
+            <BookOpen className="h-5 w-5" />
+          </div>
+          <div>
+            <p className="font-semibold">Princípios do planejamento</p>
+            <p className="text-xs text-muted">Frequência, volume, calorias, macros e recuperação</p>
+          </div>
+        </div>
+        <ChevronRight className="h-5 w-5 text-subtle" />
+      </Link>
+
+      {/* Exportação, backup e exclusão */}
+      <section className="card flex flex-col gap-3">
+        <h2 className="text-lg font-semibold">Backup e dados pessoais</h2>
+        <p className="text-xs text-muted">
+          Exporte seus treinos, alimentação, medidas e suplementos em JSON ou restaure um backup anterior.
+        </p>
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            className="btn-secondary text-sm"
+            disabled={backupBusy}
+            onClick={async () => {
+              setBackupBusy(true);
+              setBackupErr(null);
+              setBackupMsg(null);
+              try {
+                const payload = await api.get<Record<string, unknown>>('/account/export');
+                const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `kfit-backup-${todayLocal()}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                setBackupMsg('Backup exportado.');
+              } catch (err) {
+                setBackupErr(errorMessage(err));
+              } finally {
+                setBackupBusy(false);
+              }
+            }}
+          >
+            <Download className="h-4 w-4" /> Exportar JSON
+          </button>
+          <button
+            type="button"
+            className="btn-secondary text-sm"
+            disabled={backupBusy}
+            onClick={() => fileInputRef.current?.click()}
+          >
+            <Upload className="h-4 w-4" /> Restaurar
+          </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="application/json"
+            className="hidden"
+            onChange={async (e: ChangeEvent<HTMLInputElement>) => {
+              const file = e.target.files?.[0];
+              e.target.value = '';
+              if (!file) return;
+              setBackupBusy(true);
+              setBackupErr(null);
+              setBackupMsg(null);
+              try {
+                const parsed = JSON.parse(await file.text()) as Record<string, unknown>;
+                const res = await api.post<{ restored: number }>('/account/import', parsed);
+                setBackupMsg(`Backup restaurado (${res.restored} registros).`);
+                await reload(true);
+              } catch (err) {
+                setBackupErr(errorMessage(err));
+              } finally {
+                setBackupBusy(false);
+              }
+            }}
+          />
+        </div>
+        {backupErr && <p className="text-sm text-danger">{backupErr}</p>}
+        {backupMsg && <p className="text-sm text-success">{backupMsg}</p>}
+        <button
+          type="button"
+          className="btn-danger mt-1 text-sm"
+          disabled={backupBusy}
+          onClick={async () => {
+            if (!window.confirm('Tem certeza? Isso apagará permanentemente sua conta e todos os seus registros.')) return;
+            setBackupBusy(true);
+            try {
+              await api.delete('/account');
+              logout();
+            } catch (err) {
+              setBackupErr(errorMessage(err));
+              setBackupBusy(false);
+            }
+          }}
+        >
+          <Trash2 className="h-4 w-4" /> Excluir minha conta e dados
+        </button>
       </section>
     </div>
   );

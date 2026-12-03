@@ -215,6 +215,29 @@ try {
   assert.deepEqual(ov.program.completedStages, [1]);
   step('evolução física: medidas, comparação de períodos e etapas de 12 semanas');
 
+  // Fase 4 — Suplementação & Backup
+  const sup = await api(
+    'POST',
+    '/supplements/log',
+    { date: '2026-12-16', supplement: 'Creatina', quantity: 5, unit: 'g', time: '12:45', completed: true },
+    201,
+  );
+  const supDaily = await api('GET', '/supplements/daily?date=2026-12-16');
+  assert.equal(supDaily.logs.length, 1);
+  const supHist = await api('GET', '/supplements/history');
+  assert.equal(supHist.logs.length, 1);
+  await api('DELETE', `/supplements/${sup.log._id}`, undefined, 204);
+
+  const exported = await api('GET', '/account/export');
+  assert.equal(exported.version, 1);
+  assert.equal(exported.workoutPlans.length, 4);
+  assert.equal(exported.measurements.length, 2);
+  const imported = await api('POST', '/account/import', {
+    supplementLogs: [{ date: '2026-12-16', supplement: 'Whey protein', quantity: 30, unit: 'g' }],
+  });
+  assert.equal(imported.restored, 1);
+  step('suplementação e exportação/importação de backup');
+
   console.log('\nSmoke test OK ✅');
 } finally {
   server.close();
