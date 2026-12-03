@@ -141,6 +141,58 @@ try {
   assert.equal(dash4.program.week, 2);
   step('acompanhamento de 12 semanas');
 
+  // Fase 2 — Alimentação
+  const { mealPlan } = await api('GET', '/meals');
+  assert.equal(mealPlan.meals.length, 6);
+  assert.equal(mealPlan.substitutions.length, 8);
+  step('plano alimentar provisionado (6 refeições + 8 substituições)');
+
+  const breakfast = mealPlan.meals[0];
+  await api(
+    'POST',
+    '/food-logs',
+    {
+      date: '2026-12-09',
+      plannedMealId: breakfast._id,
+      mealName: breakfast.name,
+      time: breakfast.time,
+      isExtra: false,
+      status: 'completed',
+      foods: breakfast.foods,
+    },
+    201,
+  );
+  const daily = await api('GET', '/food-logs/daily?date=2026-12-09');
+  assert.equal(daily.consumed.calories, 448);
+  assert.equal(daily.consumed.protein, 22);
+  assert.equal(daily.remaining.calories, 2400 - 448);
+  step('registro de refeição e cálculo de macros');
+
+  const extra = await api(
+    'POST',
+    '/food-logs',
+    {
+      date: '2026-12-09',
+      mealName: 'Whey pós-treino',
+      time: '21:30',
+      isExtra: true,
+      status: 'completed',
+      foods: [{ name: 'Whey protein', quantity: 30, unit: 'g', calories: 120, protein: 24, carbs: 3, fat: 1.5 }],
+    },
+    201,
+  );
+  const daily2 = await api('GET', '/food-logs/daily?date=2026-12-09');
+  assert.equal(daily2.consumed.protein, 46);
+  await api('DELETE', `/food-logs/${extra.log._id}`, undefined, 204);
+
+  const histFood = await api('GET', '/food-logs/history?today=2026-12-09');
+  assert.equal(histFood.entries.length, 1);
+  const dash5 = await api('GET', '/dashboard/today?today=2026-12-09');
+  assert.equal(dash5.nutrition.consumed.calories, 448);
+  assert.equal(dash5.nutrition.mealsCompleted, 1);
+  assert.equal(dash5.nutrition.weekDaysLogged, 1);
+  step('refeição extra, histórico alimentar e dashboard nutricional');
+
   console.log('\nSmoke test OK ✅');
 } finally {
   server.close();

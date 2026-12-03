@@ -181,14 +181,23 @@ export function DashboardPage() {
             {data.weight?.source === 'measurement' ? 'Último registro' : 'Peso inicial · registrar'}
           </p>
         </Link>
-        <div className="card">
+        <Link to="/dieta" className="card transition hover:border-gold/40">
           <div className="flex items-center justify-between">
-            <p className="label">Meta diária</p>
+            <p className="label">Alimentação hoje</p>
             <Target className="h-4 w-4 text-subtle" />
           </div>
-          <p className="mt-1.5 text-2xl font-bold">{formatNumber(data.dailyTargets.calories)} kcal</p>
-          <p className="mt-0.5 text-xs text-muted">{data.dailyTargets.protein} g de proteína</p>
-        </div>
+          <p className="mt-1.5 text-2xl font-bold">
+            {data.nutrition ? `${formatNumber(data.nutrition.consumed.calories)} ` : ''}
+            <span className={data.nutrition ? 'text-sm font-normal text-muted' : ''}>
+              {data.nutrition ? `/ ${formatNumber(data.dailyTargets.calories)}` : formatNumber(data.dailyTargets.calories)} kcal
+            </span>
+          </p>
+          <p className="mt-0.5 text-xs text-muted">
+            {data.nutrition
+              ? `Proteína: ${formatNumber(data.nutrition.consumed.protein, 0)} / ${data.dailyTargets.protein} g`
+              : `${data.dailyTargets.protein} g de proteína`}
+          </p>
+        </Link>
         <div className="card">
           <div className="flex items-center justify-between">
             <p className="label">Sequência</p>
@@ -278,6 +287,15 @@ export function DashboardPage() {
             </div>
             <ProgressBar value={summary.bjj.done} max={summary.bjj.planned} />
           </div>
+          {data.nutrition && (
+            <div>
+              <div className="mb-1.5 flex justify-between text-sm">
+                <span className="text-muted">Alimentação (7 dias)</span>
+                <span className="font-semibold">{data.nutrition.weekDaysLogged}/7 dias</span>
+              </div>
+              <ProgressBar value={data.nutrition.weekDaysLogged} max={7} />
+            </div>
+          )}
         </div>
       </Link>
     </div>

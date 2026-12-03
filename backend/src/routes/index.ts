@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import * as auth from '../controllers/auth.controller.js';
 import * as dashboard from '../controllers/dashboard.controller.js';
+import * as meals from '../controllers/meals.controller.js';
 import * as measurements from '../controllers/measurements.controller.js';
 import * as schedule from '../controllers/schedule.controller.js';
 import * as sessions from '../controllers/sessions.controller.js';
@@ -52,6 +53,15 @@ router.get('/measurements', h(measurements.listMeasurements));
 router.post('/measurements', h(measurements.createMeasurement));
 router.put('/measurements/:id', h(measurements.updateMeasurement));
 router.delete('/measurements/:id', h(measurements.deleteMeasurement));
+
+// Alimentação
+router.get('/meals', h(meals.getMealPlan));
+router.put('/meals', h(meals.updateMealPlan));
+router.get('/food-logs/daily', h(meals.getDailyFoodLogs));
+router.get('/food-logs/history', h(meals.getFoodHistory));
+router.post('/food-logs', h(meals.upsertFoodLog));
+router.put('/food-logs/:id', h(meals.updateFoodLog));
+router.delete('/food-logs/:id', h(meals.deleteFoodLog));
 
 // Dashboard
 router.get('/dashboard/today', h(dashboard.today));

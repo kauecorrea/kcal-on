@@ -165,6 +165,73 @@ export interface DashboardToday {
     startDate: string;
     finished?: boolean;
   } | null;
+  nutrition?: {
+    consumed: DailyTargets;
+    mealsCompleted: number;
+    mealsPlanned: number;
+    weekDaysLogged: number;
+  };
+}
+
+export interface FoodItem {
+  name: string;
+  quantity: number;
+  unit?: string;
+  calories: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+}
+
+export interface PlannedMeal {
+  _id: string;
+  name: string;
+  time: string;
+  order: number;
+  foods: FoodItem[];
+}
+
+export interface Substitution {
+  original: string;
+  replacement: string;
+  note?: string;
+}
+
+export interface MealPlan {
+  _id: string;
+  name: string;
+  meals: PlannedMeal[];
+  substitutions: Substitution[];
+}
+
+export type FoodLogStatus = 'completed' | 'partial' | 'missed';
+
+export interface FoodLog {
+  _id: string;
+  date: string;
+  plannedMealId: string | null;
+  mealName: string;
+  time: string;
+  isExtra: boolean;
+  status: FoodLogStatus;
+  foods: FoodItem[];
+  notes: string;
+  totals: DailyTargets;
+}
+
+export interface DailyFoodResponse {
+  date: string;
+  targets: DailyTargets;
+  consumed: DailyTargets;
+  remaining: DailyTargets;
+  mealPlan: MealPlan;
+  logs: FoodLog[];
+}
+
+export interface FoodHistoryEntry extends DailyTargets {
+  date: string;
+  mealsCompleted: number;
+  logsCount: number;
 }
 
 export interface ExerciseHistoryEntry {

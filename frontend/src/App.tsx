@@ -14,6 +14,7 @@ import { HistoryPage } from './pages/HistoryPage';
 import { ExerciseHistoryPage } from './pages/ExerciseHistoryPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { SchedulePage } from './pages/SchedulePage';
+import { DietPage } from './pages/DietPage';
 
 function Protected({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
@@ -40,6 +41,7 @@ export function App() {
         <Route path="treinos" element={<WorkoutsPage />} />
         <Route path="treinos/:id" element={<WorkoutDetailPage />} />
         <Route path="treinos/:id/editar" element={<WorkoutEditPage />} />
+        <Route path="dieta" element={<DietPage />} />
         <Route path="sessoes/:id" element={<SessionPage />} />
         <Route path="historico" element={<HistoryPage />} />
         <Route path="exercicios/:exerciseId" element={<ExerciseHistoryPage />} />

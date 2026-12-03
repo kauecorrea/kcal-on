@@ -126,3 +126,58 @@ export const measurementSchema = z.object({
   leg: optionalNumber(20, 150),
   notes: z.string().max(1_000).optional(),
 });
+
+// ---------- Alimentação ----------
+const foodItemInput = z.object({
+  name: z.string().trim().min(1).max(100),
+  quantity: z.number().min(0).max(10_000),
+  unit: z.string().max(20).optional(),
+  calories: z.number().min(0).max(10_000),
+  protein: z.number().min(0).max(1_000),
+  carbs: z.number().min(0).max(2_000),
+  fat: z.number().min(0).max(1_000),
+});
+
+export const mealPlanUpdateSchema = z.object({
+  name: z.string().trim().min(1).max(80).optional(),
+  meals: z
+    .array(
+      z.object({
+        _id: objectId.optional(),
+        name: z.string().trim().min(1).max(80),
+        time: z.string().trim().min(1).max(20),
+        foods: z.array(foodItemInput).max(30),
+      }),
+    )
+    .max(20)
+    .optional(),
+  substitutions: z
+    .array(
+      z.object({
+        original: z.string().trim().min(1).max(120),
+        replacement: z.string().trim().min(1).max(120),
+        note: z.string().max(120).optional(),
+      }),
+    )
+    .max(50)
+    .optional(),
+});
+
+export const foodLogCreateSchema = z.object({
+  date: dateString,
+  plannedMealId: objectId.nullable().optional(),
+  mealName: z.string().trim().min(1).max(80),
+  time: z.string().max(20).optional(),
+  isExtra: z.boolean().optional(),
+  status: z.enum(['completed', 'partial', 'missed']).default('completed'),
+  foods: z.array(foodItemInput).max(40),
+  notes: z.string().max(500).optional(),
+});
+
+export const foodLogUpdateSchema = z.object({
+  mealName: z.string().trim().min(1).max(80).optional(),
+  time: z.string().max(20).optional(),
+  status: z.enum(['completed', 'partial', 'missed']).optional(),
+  foods: z.array(foodItemInput).max(40).optional(),
+  notes: z.string().max(500).optional(),
+});

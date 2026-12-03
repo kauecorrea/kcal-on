@@ -1,12 +1,15 @@
 import type { Request, Response } from 'express';
 import type { AuthRequest } from '../middlewares/auth.js';
 import { BodyMeasurement } from '../models/BodyMeasurement.js';
+import { FoodLog } from '../models/FoodLog.js';
 import { User } from '../models/User.js';
 import { WorkoutPlan } from '../models/WorkoutPlan.js';
 import { WorkoutSession } from '../models/WorkoutSession.js';
+import { ensureMealPlan } from '../services/provisioning.service.js';
 import { buildWeek, computeStreak, findNextActivity, getScheduleMap } from '../services/week.service.js';
-import { diffInDays, weekdayOf } from '../utils/dates.js';
+import { addDays, diffInDays, weekdayOf } from '../utils/dates.js';
 import { notFound } from '../utils/http.js';
+import { computeDailyTotals } from './meals.controller.js';
 import { resolveToday } from './schedule.controller.js';
 import { summarizeSets } from './sessions.controller.js';
 
@@ -33,17 +36,30 @@ export async function today(req: Request, res: Response) {
     workoutPlanId: null,
   };
 
-  const [plan, todaySessions, activeSession, latestWeight, week, streak, nextBjj] = await Promise.all([
-    planned.workoutPlanId
-      ? WorkoutPlan.findOne({ _id: planned.workoutPlanId, userId }, { name: 1, description: 1, exercises: 1 }).lean()
-      : null,
-    WorkoutSession.find({ userId, date }).sort({ startedAt: -1 }).lean(),
-    WorkoutSession.findOne({ userId, status: 'in_progress' }).sort({ startedAt: -1 }).lean(),
-    BodyMeasurement.findOne({ userId, weight: { $ne: null } }).sort({ date: -1, createdAt: -1 }).lean(),
-    buildWeek(userId, date, date),
-    computeStreak(userId, date),
-    findNextActivity(userId, date, 'bjj'),
-  ]);
+  const [plan, todaySessions, activeSession, latestWeight, week, streak, nextBjj, mealPlan, todayFoodLogs, weekFoodDates] =
+    await Promise.all([
+      planned.workoutPlanId
+        ? WorkoutPlan.findOne({ _id: planned.workoutPlanId, userId }, { name: 1, description: 1, exercises: 1 }).lean()
+        : null,
+      WorkoutSession.find({ userId, date }).sort({ startedAt: -1 }).lean(),
+      WorkoutSession.findOne({ userId, status: 'in_progress' }).sort({ startedAt: -1 }).lean(),
+      BodyMeasurement.findOne({ userId, weight: { $ne: null } }).sort({ date: -1, createdAt: -1 }).lean(),
+      buildWeek(userId, date, date),
+      computeStreak(userId, date),
+      findNextActivity(userId, date, 'bjj'),
+      ensureMealPlan(userId),
+      FoodLog.find({ userId, date }).lean(),
+      FoodLog.distinct('date', {
+        userId,
+        status: { $in: ['completed', 'partial'] },
+        date: { $gte: addDays(date, -6), $lte: date },
+      }),
+    ]);
+
+  const consumed = computeDailyTotals(todayFoodLogs);
+  const mealsCompleted = todayFoodLogs.filter(
+    (l) => !l.isExtra && (l.status === 'completed' || l.status === 'partial'),
+  ).length;
 
   res.json({
     date,
@@ -83,5 +99,11 @@ export async function today(req: Request, res: Response) {
     streak,
     nextBjj,
     program: programProgress(user.programStartDate, date),
+    nutrition: {
+      consumed,
+      mealsCompleted,
+      mealsPlanned: mealPlan.meals.length,
+      weekDaysLogged: weekFoodDates.length,
+    },
   });
 }

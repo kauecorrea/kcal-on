@@ -1,8 +1,29 @@
 import { Types } from 'mongoose';
+import { DEFAULT_MEALS, DEFAULT_SUBSTITUTIONS } from '../config/defaultNutrition.js';
 import { DEFAULT_SCHEDULE, DEFAULT_WORKOUTS } from '../config/defaultProgram.js';
 import { Exercise } from '../models/Exercise.js';
+import { MealPlan } from '../models/MealPlan.js';
 import { WeeklySchedule } from '../models/WeeklySchedule.js';
 import { WorkoutPlan } from '../models/WorkoutPlan.js';
+
+/**
+ * Garante que o usuário possua um plano alimentar padrão (idempotente).
+ * Também atende contas criadas antes da Fase 2.
+ */
+export async function ensureMealPlan(userId: Types.ObjectId) {
+  return MealPlan.findOneAndUpdate(
+    { userId },
+    {
+      $setOnInsert: {
+        userId,
+        name: 'Plano alimentar',
+        meals: DEFAULT_MEALS,
+        substitutions: DEFAULT_SUBSTITUTIONS,
+      },
+    },
+    { upsert: true, new: true },
+  );
+}
 
 /**
  * Cria (de forma idempotente) os exercícios, os quatro treinos e a agenda
@@ -59,4 +80,6 @@ export async function provisionDefaultProgram(userId: Types.ObjectId): Promise<v
       })),
     });
   }
+
+  await ensureMealPlan(userId);
 }
