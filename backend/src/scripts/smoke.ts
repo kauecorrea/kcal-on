@@ -145,7 +145,8 @@ try {
   const { mealPlan } = await api('GET', '/meals');
   assert.equal(mealPlan.meals.length, 6);
   assert.equal(mealPlan.substitutions.length, 8);
-  step('plano alimentar provisionado (6 refeições + 8 substituições)');
+  await api('PUT', '/meals', { meals: mealPlan.meals });
+  step('plano alimentar provisionado (6 refeições + 8 substituições) e editável');
 
   const breakfast = mealPlan.meals[0];
   await api(

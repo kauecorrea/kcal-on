@@ -15,6 +15,7 @@ import { ExerciseHistoryPage } from './pages/ExerciseHistoryPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { SchedulePage } from './pages/SchedulePage';
 import { DietPage } from './pages/DietPage';
+import { MealPlanEditPage } from './pages/MealPlanEditPage';
 import { EvolutionPage } from './pages/EvolutionPage';
 import { GuidePage } from './pages/GuidePage';
 
@@ -44,6 +45,7 @@ export function App() {
         <Route path="treinos/:id" element={<WorkoutDetailPage />} />
         <Route path="treinos/:id/editar" element={<WorkoutEditPage />} />
         <Route path="dieta" element={<DietPage />} />
+        <Route path="dieta/plano" element={<MealPlanEditPage />} />
         <Route path="evolucao" element={<EvolutionPage />} />
         <Route path="guia" element={<GuidePage />} />
         <Route path="sessoes/:id" element={<SessionPage />} />

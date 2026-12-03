@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import {
   ArrowLeftRight,
   Check,
@@ -9,6 +10,7 @@ import {
   Pill,
   Plus,
   Save,
+  Settings2,
   Trash2,
   Undo2,
   Utensils,
@@ -203,6 +205,11 @@ export function DietPage() {
       <PageHeader
         title="Alimentação"
         subtitle={<span className="capitalize">{formatLongDate(date)}</span>}
+        action={
+          <Link to="/dieta/plano" className="btn-secondary px-3 py-2 text-xs">
+            <Settings2 className="h-4 w-4" /> Plano base
+          </Link>
+        }
       />
 
       {/* Abas internas */}
