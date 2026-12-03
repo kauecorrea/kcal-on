@@ -193,6 +193,28 @@ try {
   assert.equal(dash5.nutrition.weekDaysLogged, 1);
   step('refeição extra, histórico alimentar e dashboard nutricional');
 
+  // Fase 3 — Evolução
+  await api(
+    'POST',
+    '/measurements',
+    { date: '2026-12-16', weight: 68.9, waist: 79.5, abdomen: 82, arm: 35, chest: 98, leg: 56 },
+    201,
+  );
+  const stageRes = await api('PUT', '/progress/stages', { stage: 1, completed: true });
+  assert.deepEqual(stageRes.completedStages, [1]);
+
+  const ov = await api(
+    'GET',
+    '/progress/overview?today=2026-12-16&fromA=2026-12-10&toA=2026-12-16&fromB=2026-12-03&toB=2026-12-09',
+  );
+  assert.equal(ov.measurements.length, 2);
+  assert.equal(ov.consistency.length, 8);
+  assert.equal(ov.comparison.current.avgWeight, 68.9);
+  assert.equal(ov.comparison.previous.avgWeight, 68.4);
+  assert.equal(ov.comparison.previous.avgCalories, 448);
+  assert.deepEqual(ov.program.completedStages, [1]);
+  step('evolução física: medidas, comparação de períodos e etapas de 12 semanas');
+
   console.log('\nSmoke test OK ✅');
 } finally {
   server.close();

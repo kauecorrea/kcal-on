@@ -19,6 +19,7 @@ const userSchema = new Schema(
       fat: { type: Number, default: 68 },
     },
     programStartDate: { type: String, default: null }, // YYYY-MM-DD (início das 12 semanas)
+    completedProgramStages: { type: [Number], default: [] }, // 1, 2, 3
   },
   { timestamps: true },
 );

@@ -1,16 +1,19 @@
 import { NavLink, Outlet } from 'react-router-dom';
-import { CalendarDays, Dumbbell, History, Home, User, Utensils } from 'lucide-react';
+import { CalendarDays, Dumbbell, History, Home, TrendingUp, User, Utensils } from 'lucide-react';
 import { cn } from '@/components/ui';
 import { PwaUpdatePrompt } from '@/components/PwaUpdatePrompt';
 
-const NAV = [
+const NAV_SIDEBAR = [
   { to: '/', label: 'Início', icon: Home, end: true },
   { to: '/semana', label: 'Semana', icon: CalendarDays },
   { to: '/treinos', label: 'Treinos', icon: Dumbbell },
   { to: '/dieta', label: 'Dieta', icon: Utensils },
+  { to: '/evolucao', label: 'Evolução', icon: TrendingUp },
   { to: '/historico', label: 'Histórico', icon: History },
   { to: '/perfil', label: 'Perfil', icon: User },
 ];
+
+const NAV_MOBILE = NAV_SIDEBAR.filter((item) => item.to !== '/historico');
 
 export function AppLayout() {
   return (
@@ -27,7 +30,7 @@ export function AppLayout() {
           </div>
         </div>
         <nav className="flex flex-col gap-1">
-          {NAV.map(({ to, label, icon: Icon, end }) => (
+          {NAV_SIDEBAR.map(({ to, label, icon: Icon, end }) => (
             <NavLink
               key={to}
               to={to}
@@ -53,7 +56,7 @@ export function AppLayout() {
       {/* Navegação inferior (celular) */}
       <nav className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-line bg-ink/95 backdrop-blur md:hidden">
         <div className="mx-auto grid max-w-lg grid-cols-6">
-          {NAV.map(({ to, label, icon: Icon, end }) => (
+          {NAV_MOBILE.map(({ to, label, icon: Icon, end }) => (
             <NavLink
               key={to}
               to={to}

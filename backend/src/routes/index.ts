@@ -3,6 +3,7 @@ import * as auth from '../controllers/auth.controller.js';
 import * as dashboard from '../controllers/dashboard.controller.js';
 import * as meals from '../controllers/meals.controller.js';
 import * as measurements from '../controllers/measurements.controller.js';
+import * as progress from '../controllers/progress.controller.js';
 import * as schedule from '../controllers/schedule.controller.js';
 import * as sessions from '../controllers/sessions.controller.js';
 import * as workouts from '../controllers/workouts.controller.js';
@@ -63,6 +64,8 @@ router.post('/food-logs', h(meals.upsertFoodLog));
 router.put('/food-logs/:id', h(meals.updateFoodLog));
 router.delete('/food-logs/:id', h(meals.deleteFoodLog));
 
-// Dashboard
+// Dashboard & Evolução
 router.get('/dashboard/today', h(dashboard.today));
 router.get('/dashboard/weekly', h(schedule.getWeek));
+router.get('/progress/overview', h(progress.overview));
+router.put('/progress/stages', h(progress.toggleStage));

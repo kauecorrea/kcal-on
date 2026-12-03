@@ -22,6 +22,7 @@ export interface User {
   };
   dailyTargets: DailyTargets;
   programStartDate: string | null;
+  completedProgramStages?: number[];
   createdAt: string;
 }
 
@@ -232,6 +233,32 @@ export interface FoodHistoryEntry extends DailyTargets {
   date: string;
   mealsCompleted: number;
   logsCount: number;
+}
+
+export interface PeriodSummary {
+  from: string;
+  to: string;
+  avgWeight: number | null;
+  avgWaist: number | null;
+  avgCalories: number | null;
+  avgProtein: number | null;
+  nutritionDays: number;
+  workoutsCompleted: number;
+  bjjCompleted: number;
+}
+
+export interface ProgressOverview {
+  today: string;
+  measurements: BodyMeasurement[];
+  nutritionSeries: Array<DailyTargets & { date: string }>;
+  consistency: Array<{ weekStart: string; workouts: number; bjj: number; total: number }>;
+  comparison: { current: PeriodSummary; previous: PeriodSummary };
+  program: {
+    startDate: string | null;
+    currentWeek: number | null;
+    totalWeeks: number;
+    completedStages: number[];
+  };
 }
 
 export interface ExerciseHistoryEntry {

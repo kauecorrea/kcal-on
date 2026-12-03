@@ -16,6 +16,7 @@ function serializeUser(user: InstanceType<typeof User>) {
     profile: user.profile,
     dailyTargets: user.dailyTargets,
     programStartDate: user.programStartDate,
+    completedProgramStages: user.completedProgramStages ?? [],
     createdAt: user.get('createdAt') as Date,
   };
 }
